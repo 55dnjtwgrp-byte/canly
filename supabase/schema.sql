@@ -23,15 +23,14 @@ alter table pins add column if not exists is_rare boolean not null default false
 
 alter table pins enable row level security;
 
--- Canly has no accounts yet, so every visitor uses the public "anon" key.
--- These policies let anyone read and post pins (an open, public sighting
--- log — like a corkboard, not a personal list). There is deliberately no
+-- Anyone can read pins, but only signed-in users can post them (this keeps
+-- anonymous spam out). There is deliberately no
 -- delete or update policy: nothing in the app can remove a row once it's
 -- posted, since without real accounts there's no way to tell who is
 -- allowed to remove what. Pruning the table is a manual job for you, the
 -- project owner, from the Supabase dashboard.
 create policy "Public read" on pins for select using (true);
-create policy "Public insert" on pins for insert with check (true);
+create policy "Signed-in users can insert" on pins for insert with check (auth.uid() is not null);
 
 -- Accounts (ratings, favorites, public profile)
 --
